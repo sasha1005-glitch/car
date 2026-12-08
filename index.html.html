@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>車險報價專屬｜加密工具</title>
+  <!-- 載入 Tailwind CSS 與 Inter 字體 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#f6f7f9] text-[#142039] min-h-screen py-6 px-4 sm:py-10">
+
+  <!-- 主容器卡片 -->
+  <main class="max-w-[760px] mx-auto bg-white p-6 sm:p-8 rounded-[24px] shadow-[0_8px_30px_rgba(23,40,59,0.09)] border-t-[8px] border-[#0064bb]">
+    
+    <!-- 頁首標題區 -->
+    <header class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#142039]">
+        車險報價專屬｜加密工具
+      </h1>
+      <p class="text-[#0064bb] font-bold mt-1.5 text-sm sm:text-base">
+        車險報價專用版・民國生日 7 碼版
+      </p>
+      <p class="text-[#42516b] mt-2 text-sm sm:text-base">
+        選擇原始車險報價 HTML，輸入客戶稱呼與 7 碼密碼，即可自動套用稱呼並產生獨立加密網頁。
+      </p>
+    </header>
+
+    <!-- 表單操作區 -->
+    <div class="space-y-4">
+      <div>
+        <label for="file" class="block mb-1.5 font-bold text-sm sm:text-base">
+          原始車險報價 HTML 檔案
+        </label>
+        <input id="file" type="file" accept=".html,.htm,text/html" 
+          class="w-full p-3 border border-[#bccddd] rounded-[10px] text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#e0effb] file:text-[#0064bb] hover:file:bg-[#cde4f7] cursor-pointer">
+      </div>
+
+      <div>
+        <label for="name" class="block mb-1.5 font-bold text-sm sm:text-base">
+          客戶稱呼（選填，只輸入姓氏與稱謂）
+        </label>
+        <input id="name" type="text" placeholder="例如：王先生" maxlength="20"
+          class="w-full p-3 border border-[#bccddd] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#0064bb]">
+      </div>
+
+      <div>
+        <label for="pw" class="block mb-1.5 font-bold text-sm sm:text-base">
+          客戶專屬密碼（民國出生年月日，至少 7 碼）
+        </label>
+        <input id="pw" type="password" inputmode="numeric" placeholder="例如：0750815" autocomplete="new-password"
+          class="w-full p-3 border border-[#bccddd] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#0064bb]">
+      </div>
+
+      <div>
+        <label for="admin" class="block mb-1.5 font-bold text-sm sm:text-base">
+          管理員密碼（選填，至少 12 碼）
+        </label>
+        <input id="admin" type="password" autocomplete="new-password" placeholder="選填：備用管理員解鎖密碼"
+          class="w-full p-3 border border-[#bccddd] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#0064bb]">
+      </div>
+
+      <div>
+        <label for="filename" class="block mb-1.5 font-bold text-sm sm:text-base">
+          輸出檔名
+        </label>
+        <input id="filename" type="text" value="car-quote.html"
+          class="w-full p-3 border border-[#bccddd] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#0064bb]">
+      </div>
+
+      <!-- 產生按鈕 -->
+      <button id="go" type="button"
+        class="w-full p-3.5 bg-[#0064bb] hover:bg-[#00529b] active:scale-[0.99] transition text-white font-bold rounded-[10px] mt-2 shadow-sm cursor-pointer">
+        產生加密車險 HTML 並下載
+      </button>
+
+      <!-- 狀態提示區 -->
+      <div id="status" role="status" class="text-sm font-semibold min-h-[1.25rem]"></div>
+    </div>
+
+    <!-- 注意事項說明 -->
+    <div class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-xs sm:text-sm text-[#52637a]">
+      <p>
+        稱呼與網址為公開資訊，建議先移除車牌號碼與身分證等敏感個資。需在支援 Web Crypto 的安全環境執行（例如 HTTPS）。
+      </p>
+      <p class="text-[#142039]">
+        LINE 封面設定：預設封面網址為 <code class="bg-slate-100 px-1.5 py-0.5 rounded break-all">https://sasha1005-glitch.github.io/Car-Quote/car-cover.jpg</code>，請將封面圖與輸出網頁放在同一個 GitHub Pages 儲存庫資料夾中，並可依實際儲存庫名稱與封面檔名調整程式碼內的 <code class="bg-slate-100 px-1 py-0.5 rounded">cover</code> 路徑。
+      </p>
+    </div>
+
+    <!-- 客戶鎖定畫面即時預覽區 -->
+    <section class="mt-8 pt-6 border-t border-slate-200">
+      <div class="mb-3">
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#142039]">客戶鎖定畫面預覽</h2>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-[#f8f9fa]">
+        <iframe id="preview" sandbox="allow-scripts" title="客戶鎖定畫面預覽" class="w-full h-[560px] border-0 block"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 簡化 DOM 選取與 HTML 特殊字元跳脫函式
+    const $ = id => document.getElementById(id);
+    const esc = s => s.replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+
+    // Uint8Array 轉 Base64 字串
+    const b64 = a => {
+      let s = '';
+      for (let i = 0; i < a.length; i += 8192) {
+        s += String.fromCharCode(...a.subarray(i, i + 8192));
+      }
+      return btoa(s);
+    };
+
+    const enc = new TextEncoder();
+    const rounds = 600000;
+
+    /**
+     * 產生加密後的客戶端獨立網頁 HTML 字串
+     * @param {string} name 客戶稱呼
+     * @param {Array|null} data 加密後的金鑰槽位資料（預覽時為 null）
+     */
+    function page(name, data) {
+      // 可依實際 GitHub Pages 儲存庫名稱與封面圖檔名修改此處
+      const cover = "https://sasha1005-glitch.github.io/Car-Quote/car-cover.jpg";
+      const title = (name ? name : '') + '專屬車險報價';
+
+      return `<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="汽車保險・報價與方案說明">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="${esc(cover)}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <title>${esc(title)}</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;padding:4vw;background:#f8f9fa;font-family:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;color:#101c35}
+    .card{width:min(100%,1200px);background:white;border-radius:clamp(24px,4vw,60px);overflow:hidden;box-shadow:0 14px 35px #1b34452b;text-align:center}
+    .stripe{height:clamp(8px,1.3vw,17px);background:linear-gradient(90deg,#ffba00 0 32.5%,#72bf32 32.5% 68%,#0066bf 68%)}
+    .inside{padding:clamp(22px,3.5vw,42px) 8% 28px}
+    .lock{display:grid;place-items:center;width:clamp(72px,10vw,145px);aspect-ratio:1;margin:auto;background:#e0effb;border:2px solid #c9dff2;border-radius:23%;color:#0664ba}
+    .tag{display:inline-block;background:#e0effb;color:#005bb5;border-radius:100px;font-size:clamp(15px,2.7vw,38px);font-weight:800;padding:8px 5%;margin:14px 0}
+    h1{font-size:clamp(26px,4.8vw,74px);line-height:1.2;margin:8px 0 14px;font-weight:900;letter-spacing:-0.01em}
+    .sub{display:flex;align-items:center;gap:3%;justify-content:center;color:#315c88;font-size:clamp(17px,3.2vw,48px);font-weight:800}
+    .sub:before,.sub:after{content:'';height:3px;background:#a9c8e3;flex:1;max-width:130px}
+    p{font-size:clamp(15px,2.4vw,34px);color:#42516b;margin:20px 0}
+    button{width:100%;border:0;border-radius:clamp(15px,2.5vw,35px);padding:15px 8px;background:linear-gradient(#0072c9,#004fb2);color:white;font:800 clamp(19px,3.5vw,50px)/1.4 system-ui,'PingFang TC',sans-serif;cursor:pointer;box-shadow:0 5px 12px #0056ac20}
+    .hint{margin-top:16px;font-size:clamp(12px,3.2vw,24px);line-height:1.5;color:#5a6b82;background:#f2f6fa;padding:12px 14px;border-radius:12px;text-align:center;word-break:keep-all;overflow-wrap:break-word}
+    footer{border-top:1px solid #e3eaf2;margin-top:22px;padding-top:16px;color:#42516b;font-size:clamp(15px,2.6vw,36px)}
+    footer strong{color:#0060b7;font-weight:800}
+    input{width:100%;padding:14px;border:1px solid #a9c8e3;border-radius:12px;font:inherit;font-size:20px;margin-bottom:12px;text-align:center}
+    #err{font-size:15px;color:#a12b2b;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="stripe"></div>
+    <div class="inside">
+      <div class="lock">
+        <svg viewBox="0 0 64 64" width="60%" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="13" y="29" width="38" height="28" rx="6"/>
+          <path d="M20 29V18a12 12 0 0 1 24 0v11"/>
+        </svg>
+      </div>
+      <div class="tag">車險報價專屬保護文件</div>
+      <h1>${esc(title)}</h1>
+      <div class="sub">汽車保險・報價與方案說明</div>
+      <p>請輸入專屬密碼開啟</p>
+      <form id="f">
+        <input id="p" type="password" inputmode="numeric" placeholder="請輸入 7 碼專屬密碼" aria-label="專屬密碼" required hidden disabled>
+        <button id="b" type="submit">開啟車險報價 ➜</button>
+        <div id="err" role="status"></div>
+      </form>
+      <div class="hint">密碼提示：民國出生年月日（共 7 碼，例如 0750815）</div>
+      <footer>專屬顧問｜<strong>陳姵彣</strong></footer>
+    </div>
+  </div>
+  <script>
+    const payload=${JSON.stringify(data)};
+    const f=document.getElementById('f'),p=document.getElementById('p'),b=document.getElementById('b'),err=document.getElementById('err');
+    b.addEventListener('click',e=>{
+      if(p.hidden){
+        e.preventDefault();
+        p.hidden=false;
+        p.disabled=false;
+        p.focus();
+        b.textContent='解鎖車險報價 ➜';
+      }
+    });
+    const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+    f.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!payload){
+        err.textContent='目前為預覽模式，請先產生加密檔後測試解鎖。';
+        return;
+      }
+      b.disabled=true;
+      err.textContent='驗證中…';
+      try{
+        const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.value),'PBKDF2',false,['deriveKey']);
+        let result;
+        for(const slot of payload){
+          try{
+            const key=await crypto.subtle.deriveKey(
+              {name:'PBKDF2',salt:bytes(slot.s),iterations:600000,hash:'SHA-256'},
+              base,
+              {name:'AES-GCM',length:256},
+              false,
+              ['decrypt']
+            );
+            result=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(slot.i)},key,bytes(slot.c));
+            break;
+          }catch{}
+        }
+        if(!result)throw Error();
+        const blob=new Blob([result],{type:'text/html;charset=utf-8'});
+        location.replace(URL.createObjectURL(blob));
+      }catch{
+        err.textContent='無法解鎖，請確認密碼及瀏覽器環境。';
+        b.disabled=false;
+      }
+    });
+  <\/script>
+</body>
+</html>`;
+    }
+
+    /**
+     * 使用 PBKDF2 (600,000 次迭代) 與 AES-GCM 256 加密原始 HTML 內容
+     */
+    async function encrypt(raw, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
+        base,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt']
+      );
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, raw);
+      return {
+        s: b64(salt),
+        i: b64(iv),
+        c: b64(new Uint8Array(cipher))
+      };
+    }
+
+    // 即時更新客戶鎖定畫面預覽（預設顯示「王先生」）
+    function preview() {
+      $('preview').srcdoc = page($('name').value.trim() || '王先生', null);
+    }
+    $('name').addEventListener('input', preview);
+    preview();
+
+    // 綁定產生與下載加密 HTML 事件
+    $('go').onclick = async () => {
+      const file = $('file').files[0];
+      const pw = $('pw').value;
+      const admin = $('admin').value;
+      const name = $('name').value.trim();
+      const statusEl = $('status');
+
+      if (!file || pw.length < 7 || (admin && admin.length < 12)) {
+        statusEl.className = 'text-sm font-semibold text-red-600';
+        statusEl.textContent = '請選擇原始車險 HTML 檔案，並確認客戶密碼至少 7 碼（管理員密碼需至少 12 碼）。';
+        return;
+      }
+      if (admin && admin === pw) {
+        statusEl.className = 'text-sm font-semibold text-red-600';
+        statusEl.textContent = '管理員密碼必須不同於客戶密碼。';
+        return;
+      }
+
+      $('go').disabled = true;
+      statusEl.className = 'text-sm font-semibold text-[#0064bb]';
+      statusEl.textContent = '加密中，請稍候…';
+
+      try {
+        const raw = await file.arrayBuffer();
+        const slots = [await encrypt(raw, pw)];
+        if (admin) {
+          slots.push(await encrypt(raw, admin));
+        }
+        const blob = new Blob([page(name, slots)], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = ($('filename').value.trim() || 'car-quote.html').replace(/\.html?$/i, '') + '.html';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        statusEl.className = 'text-sm font-semibold text-emerald-700';
+        statusEl.textContent = '已產生加密車險檔案並開始下載！請上傳至 HTTPS 環境測試解鎖。';
+      } catch (e) {
+        statusEl.className = 'text-sm font-semibold text-red-600';
+        statusEl.textContent = '加密失敗：請確認您正在使用支援 Web Crypto 的 HTTPS 瀏覽器。';
+      } finally {
+        $('go').disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
