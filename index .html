@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>車險報價專屬｜加密工具（民國生日 7 碼版）</title>
+  <style>
+    :root {
+      --blue: #0068B7;
+      --blue-dark: #004E8A;
+      --gold: #F0B323;
+      --green: #78B833;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #DCE4EE;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .top-bar {
+      height: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .top-bar span:nth-child(1) { background: var(--gold); }
+    .top-bar span:nth-child(2) { background: var(--green); }
+    .top-bar span:nth-child(3) { background: var(--blue); }
+    .wrap {
+      max-width: 680px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(0, 104, 183, 0.08);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--blue);
+    }
+    .sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #FAFBFD;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .cover-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 18px;
+      word-break: break-all;
+    }
+    .cover-box strong {
+      color: var(--blue);
+    }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover {
+      background: var(--blue-dark);
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+      white-space: pre-line;
+    }
+    .status.ok {
+      display: block;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .status.err {
+      display: block;
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"><span></span><span></span><span></span></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>車險報價專屬｜加密工具</h1>
+      <p class="sub">密碼為 7 碼民國出生年月日（例如 0750815），產出檔案自動帶入通用車險 LINE 預覽封面。</p>
+
+      <div class="cover-box">
+        <strong>LINE 預覽封面網址：</strong><br />
+        https://sasha1005-glitch.github.io/car/car-cover.jpg
+      </div>
+
+      <div class="field">
+        <label for="clientName">客戶稱呼（用於鎖定頁標題與 LINE 預覽標題）</label>
+        <input id="clientName" type="text" placeholder="例如：王先生" />
+      </div>
+
+      <div class="field">
+        <label for="rocBirthday">解鎖密碼（民國出生年月日共 7 碼）</label>
+        <input id="rocBirthday" type="text" inputmode="numeric" maxlength="7" placeholder="例如：0750815" />
+        <div class="hint">請輸入 7 碼數字（前 3 碼民國年＋2 碼月＋2 碼日）。</div>
+      </div>
+
+      <div class="field">
+        <label for="htmlFile">選擇未加密的車險報價 HTML 檔案</label>
+        <input id="htmlFile" type="file" accept=".html,text/html" />
+      </div>
+
+      <div class="field">
+        <label for="outName">輸出檔案名稱</label>
+        <input id="outName" type="text" placeholder="例如：car-quote101-v4.html" />
+        <div class="hint">建議使用英文小寫、數字與連字號，並以 .html 結尾。</div>
+      </div>
+
+      <button id="encryptBtn" type="button">產生加密報價網頁並下載</button>
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const COVER_URL = "https://sasha1005-glitch.github.io/car/car-cover.jpg";
+    const TPL_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InpoLUhhbnQiPgo8aGVhZD4KICA8bWV0YSBjaGFyc2V0PSJVVEYtOCIgLz4KICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCIgLz4KICA8dGl0bGU+X19PR19USVRMRV9fPC90aXRsZT4KICA8bWV0YSBwcm9wZXJ0eT0ib2c6dHlwZSIgY29udGVudD0id2Vic2l0ZSIgLz4KICA8bWV0YSBwcm9wZXJ0eT0ib2c6dGl0bGUiIGNvbnRlbnQ9Il9fT0dfVElUTEVfXyIgLz4KICA8bWV0YSBwcm9wZXJ0eT0ib2c6ZGVzY3JpcHRpb24iIGNvbnRlbnQ9Il9fT0dfREVTQ19fIiAvPgogIDxtZXRhIHByb3BlcnR5PSJvZzppbWFnZSIgY29udGVudD0iX19PR19JTUFHRV9fIiAvPgogIDxzdHlsZT4KICAgIDpyb290IHsKICAgICAgLS1ibHVlOiAjMDA2OEI3OwogICAgICAtLWJsdWUtZGFyazogIzAwNEU4QTsKICAgICAgLS1nb2xkOiAjRjBCMzIzOwogICAgICAtLWdyZWVuOiAjNzhCODMzOwogICAgICAtLWJnOiAjRjRGN0ZBOwogICAgICAtLWNhcmQ6ICNGRkZGRkY7CiAgICAgIC0tdGV4dDogIzFGMjkzNzsKICAgICAgLS1tdXRlZDogIzZCNzI4MDsKICAgICAgLS1ib3JkZXI6ICNEQ0U0RUU7CiAgICB9CiAgICAqIHsgYm94LXNpemluZzogYm9yZGVyLWJveDsgfQogICAgYm9keSB7CiAgICAgIG1hcmdpbjogMDsKICAgICAgZm9udC1mYW1pbHk6IC1hcHBsZS1zeXN0ZW0sIEJsaW5rTWFjU3lzdGVtRm9udCwgIlBpbmdGYW5nIFRDIiwgIk5vdG8gU2FucyBUQyIsIHNhbnMtc2VyaWY7CiAgICAgIGJhY2tncm91bmQ6IHZhcigtLWJnKTsKICAgICAgY29sb3I6IHZhcigtLXRleHQpOwogICAgICBtaW4taGVpZ2h0OiAxMDB2aDsKICAgIH0KICAgIC50b3AtYmFyIHsKICAgICAgaGVpZ2h0OiA2cHg7CiAgICAgIGRpc3BsYXk6IGdyaWQ7CiAgICAgIGdyaWQtdGVtcGxhdGUtY29sdW1uczogMWZyIDFmciAxZnI7CiAgICB9CiAgICAudG9wLWJhciBzcGFuOm50aC1jaGlsZCgxKSB7IGJhY2tncm91bmQ6IHZhcigtLWdvbGQpOyB9CiAgICAudG9wLWJhciBzcGFuOm50aC1jaGlsZCgyKSB7IGJhY2tncm91bmQ6IHZhcigtLWdyZWVuKTsgfQogICAgLnRvcC1iYXIgc3BhbjpudGgtY2hpbGQoMykgeyBiYWNrZ3JvdW5kOiB2YXIoLS1ibHVlKTsgfQogICAgI2xvY2tTY3JlZW4gewogICAgICBtYXgtd2lkdGg6IDQ0MHB4OwogICAgICBtYXJnaW46IDQ4cHggYXV0bzsKICAgICAgcGFkZGluZzogMCAxNnB4OwogICAgfQogICAgLmxvY2stY2FyZCB7CiAgICAgIGJhY2tncm91bmQ6IHZhcigtLWNhcmQpOwogICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1ib3JkZXIpOwogICAgICBib3JkZXItcmFkaXVzOiAxOHB4OwogICAgICBwYWRkaW5nOiAyOHB4IDIycHg7CiAgICAgIHRleHQtYWxpZ246IGNlbnRlcjsKICAgICAgYm94LXNoYWRvdzogMCAxMnB4IDMwcHggcmdiYSgwLCAxMDQsIDE4MywgMC4xKTsKICAgIH0KICAgIC5iYWRnZSB7CiAgICAgIGRpc3BsYXk6IGlubGluZS1ibG9jazsKICAgICAgYmFja2dyb3VuZDogI0VCRjRGRjsKICAgICAgY29sb3I6IHZhcigtLWJsdWUpOwogICAgICBmb250LXNpemU6IDEzcHg7CiAgICAgIGZvbnQtd2VpZ2h0OiA2MDA7CiAgICAgIHBhZGRpbmc6IDVweCAxMnB4OwogICAgICBib3JkZXItcmFkaXVzOiA5OTlweDsKICAgICAgbWFyZ2luLWJvdHRvbTogMTJweDsKICAgIH0KICAgIGgxIHsKICAgICAgbWFyZ2luOiAwIDAgNnB4OwogICAgICBmb250LXNpemU6IDIycHg7CiAgICB9CiAgICAuc3ViIHsKICAgICAgbWFyZ2luOiAwIDAgMThweDsKICAgICAgZm9udC1zaXplOiAxNHB4OwogICAgICBjb2xvcjogdmFyKC0tbXV0ZWQpOwogICAgfQogICAgLnB3ZC1pbnB1dCB7CiAgICAgIHdpZHRoOiAxMDAlOwogICAgICBwYWRkaW5nOiAxMnB4IDE0cHg7CiAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWJvcmRlcik7CiAgICAgIGJvcmRlci1yYWRpdXM6IDEwcHg7CiAgICAgIGZvbnQtc2l6ZTogMTdweDsKICAgICAgdGV4dC1hbGlnbjogY2VudGVyOwogICAgICBsZXR0ZXItc3BhY2luZzogM3B4OwogICAgICBtYXJnaW4tYm90dG9tOiAxMnB4OwogICAgfQogICAgLnVubG9jay1idG4gewogICAgICB3aWR0aDogMTAwJTsKICAgICAgcGFkZGluZzogMTJweCAxNnB4OwogICAgICBib3JkZXI6IDA7CiAgICAgIGJvcmRlci1yYWRpdXM6IDEwcHg7CiAgICAgIGJhY2tncm91bmQ6IHZhcigtLWJsdWUpOwogICAgICBjb2xvcjogI2ZmZjsKICAgICAgZm9udC1zaXplOiAxNnB4OwogICAgICBmb250LXdlaWdodDogNzAwOwogICAgICBjdXJzb3I6IHBvaW50ZXI7CiAgICB9CiAgICAudW5sb2NrLWJ0bjpob3ZlciB7IGJhY2tncm91bmQ6IHZhcigtLWJsdWUtZGFyayk7IH0KICAgIC50aXAtYm94IHsKICAgICAgbWFyZ2luLXRvcDogMTRweDsKICAgICAgYmFja2dyb3VuZDogI0Y4RkFGQzsKICAgICAgYm9yZGVyLXJhZGl1czogMTBweDsKICAgICAgcGFkZGluZzogMTBweCAxMnB4OwogICAgICBmb250LXNpemU6IDEzcHg7CiAgICAgIGNvbG9yOiB2YXIoLS1tdXRlZCk7CiAgICB9CiAgICAuZXJyLW1zZyB7CiAgICAgIG1hcmdpbi10b3A6IDEwcHg7CiAgICAgIGNvbG9yOiAjQjkxQzFDOwogICAgICBmb250LXNpemU6IDEzcHg7CiAgICAgIG1pbi1oZWlnaHQ6IDIwcHg7CiAgICB9CiAgICAjdW5sb2NrZWRGcmFtZSB7CiAgICAgIGRpc3BsYXk6IG5vbmU7CiAgICAgIHdpZHRoOiAxMDAlOwogICAgICBtaW4taGVpZ2h0OiAxMDB2aDsKICAgICAgYm9yZGVyOiAwOwogICAgfQogIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CiAgPGRpdiBpZD0ibG9ja1NjcmVlbiI+CiAgICA8ZGl2IGNsYXNzPSJ0b3AtYmFyIj48c3Bhbj48L3NwYW4+PHNwYW4+PC9zcGFuPjxzcGFuPjwvc3Bhbj48L2Rpdj4KICAgIDxkaXYgY2xhc3M9ImxvY2stY2FyZCI+CiAgICAgIDxkaXYgY2xhc3M9ImJhZGdlIj7ou4rpmqrloLHlg7nlsIjlsazkv53orbfmlofku7Y8L2Rpdj4KICAgICAgPGgxIGlkPSJoZWFkaW5nVGl0bGUiPuWwiOWxrOi7iumaquWgseWDuTwvaDE+CiAgICAgIDxwIGNsYXNzPSJzdWIiPuaxvei7iuS/nemaquODu+WgseWDueiIh+aWueahiOiqquaYjjwvcD4KICAgICAgPGlucHV0IGlkPSJwd2RJbnB1dCIgY2xhc3M9InB3ZC1pbnB1dCIgdHlwZT0icGFzc3dvcmQiIGlucHV0bW9kZT0ibnVtZXJpYyIgbWF4bGVuZ3RoPSI3IiBwbGFjZWhvbGRlcj0i6KuL6Ly45YWlIDcg56K855Sf5pel5a+G56K8IiAvPgogICAgICA8YnV0dG9uIGlkPSJ1bmxvY2tCdG4iIGNsYXNzPSJ1bmxvY2stYnRuIiB0eXBlPSJidXR0b24iPumWi+WVn+i7iumaquWgseWDuSDihpI8L2J1dHRvbj4KICAgICAgPGRpdiBpZD0iZXJyTXNnIiBjbGFzcz0iZXJyLW1zZyI+PC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InRpcC1ib3giPuWvhueivOaPkOekuu+8muawkeWci+WHuueUn+W5tOaciOaXpe+8iOWFsSA3IOeivO+8jOS+i+WmgiAwNzUwODE177yJPC9kaXY+CiAgICA8L2Rpdj4KICA8L2Rpdj4KICA8aWZyYW1lIGlkPSJ1bmxvY2tlZEZyYW1lIiBzYW5kYm94PSJhbGxvdy1zY3JpcHRzIGFsbG93LXNhbWUtb3JpZ2luIGFsbG93LXBvcHVwcyBhbGxvdy1mb3JtcyI+PC9pZnJhbWU+CiAgPHNjcmlwdD4KICAgIGNvbnN0IENMSUVOVF9MQUJFTCA9ICJfX0NMSUVOVF9MQUJFTF9fIjsKICAgIGNvbnN0IEVOQ19EQVRBID0gX19FTkNfSlNPTl9fOwoKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJoZWFkaW5nVGl0bGUiKS50ZXh0Q29udGVudCA9IENMSUVOVF9MQUJFTCA/IChDTElFTlRfTEFCRUwgKyAi5bCI5bGs6LuK6Zqq5aCx5YO5IikgOiAi5bCI5bGs6LuK6Zqq5aCx5YO5IjsKCiAgICBmdW5jdGlvbiBiNjRUb0J5dGVzKGI2NCkgewogICAgICBjb25zdCBiaW4gPSBhdG9iKGI2NCk7CiAgICAgIGNvbnN0IG91dCA9IG5ldyBVaW50OEFycmF5KGJpbi5sZW5ndGgpOwogICAgICBmb3IgKGxldCBpID0gMDsgaSA8IGJpbi5sZW5ndGg7IGkrKykgewogICAgICAgIG91dFtpXSA9IGJpbi5jaGFyQ29kZUF0KGkpOwogICAgICB9CiAgICAgIHJldHVybiBvdXQ7CiAgICB9CgogICAgYXN5bmMgZnVuY3Rpb24gdHJ5VW5sb2NrKCkgewogICAgICBjb25zdCBwd2QgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicHdkSW5wdXQiKS52YWx1ZS50cmltKCk7CiAgICAgIGNvbnN0IGVyckVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImVyck1zZyIpOwogICAgICBpZiAoIS9eXGR7N30kLy50ZXN0KHB3ZCkpIHsKICAgICAgICBlcnJFbC50ZXh0Q29udGVudCA9ICLoq4vovLjlhaUgNyDnorzmlbjlrZfnmoTmsJHlnIvlh7rnlJ/lubTmnIjml6XvvIjkvovlpoIgMDc1MDgxNe+8ieOAgiI7CiAgICAgICAgcmV0dXJuOwogICAgICB9CiAgICAgIHRyeSB7CiAgICAgICAgY29uc3Qga2V5TWF0ZXJpYWwgPSBhd2FpdCBjcnlwdG8uc3VidGxlLmltcG9ydEtleSgKICAgICAgICAgICJyYXciLAogICAgICAgICAgbmV3IFRleHRFbmNvZGVyKCkuZW5jb2RlKHB3ZCksCiAgICAgICAgICAiUEJLREYyIiwKICAgICAgICAgIGZhbHNlLAogICAgICAgICAgWyJkZXJpdmVLZXkiXQogICAgICAgICk7CiAgICAgICAgY29uc3QgYWVzS2V5ID0gYXdhaXQgY3J5cHRvLnN1YnRsZS5kZXJpdmVLZXkoCiAgICAgICAgICB7CiAgICAgICAgICAgIG5hbWU6ICJQQktERjIiLAogICAgICAgICAgICBzYWx0OiBiNjRUb0J5dGVzKEVOQ19EQVRBLnNhbHQpLAogICAgICAgICAgICBpdGVyYXRpb25zOiAxNTAwMDAsCiAgICAgICAgICAgIGhhc2g6ICJTSEEtMjU2IgogICAgICAgICAgfSwKICAgICAgICAgIGtleU1hdGVyaWFsLAogICAgICAgICAgeyBuYW1lOiAiQUVTLUdDTSIsIGxlbmd0aDogMjU2IH0sCiAgICAgICAgICBmYWxzZSwKICAgICAgICAgIFsiZGVjcnlwdCJdCiAgICAgICAgKTsKICAgICAgICBjb25zdCBkZWNyeXB0ZWRCdWYgPSBhd2FpdCBjcnlwdG8uc3VidGxlLmRlY3J5cHQoCiAgICAgICAgICB7IG5hbWU6ICJBRVMtR0NNIiwgaXY6IGI2NFRvQnl0ZXMoRU5DX0RBVEEuaXYpIH0sCiAgICAgICAgICBhZXNLZXksCiAgICAgICAgICBiNjRUb0J5dGVzKEVOQ19EQVRBLmN0KQogICAgICAgICk7CiAgICAgICAgY29uc3QgcGxhaW5IdG1sID0gbmV3IFRleHREZWNvZGVyKCkuZGVjb2RlKGRlY3J5cHRlZEJ1Zik7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImxvY2tTY3JlZW4iKS5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogICAgICAgIGNvbnN0IGZyYW1lID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInVubG9ja2VkRnJhbWUiKTsKICAgICAgICBmcmFtZS5zdHlsZS5kaXNwbGF5ID0gImJsb2NrIjsKICAgICAgICBmcmFtZS5zcmNkb2MgPSBwbGFpbkh0bWw7CiAgICAgIH0gY2F0Y2ggKGUpIHsKICAgICAgICBlcnJFbC50ZXh0Q29udGVudCA9ICLlr4bnorzkuI3mraPnorrvvIzoq4vph43mlrDnorroqo3msJHlnIvlh7rnlJ/lubTmnIjml6UgNyDnorzjgIIiOwogICAgICB9CiAgICB9CgogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInVubG9ja0J0biIpLmFkZEV2ZW50TGlzdGVuZXIoImNsaWNrIiwgdHJ5VW5sb2NrKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwd2RJbnB1dCIpLmFkZEV2ZW50TGlzdGVuZXIoImtleWRvd24iLCBmdW5jdGlvbiAoZSkgewogICAgICBpZiAoZS5rZXkgPT09ICJFbnRlciIpIHRyeVVubG9jaygpOwogICAgfSk7CiAgPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPg==";
+
+    function showStatus(msg, isError) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "status " + (isError ? "err" : "ok");
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function bytesToB64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function decodeTemplate() {
+      const bin = atob(TPL_B64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function encryptHtmlPayload(plainHtml, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: salt,
+          iterations: 150000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt"]
+      );
+      const cipherBuffer = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: iv },
+        aesKey,
+        new TextEncoder().encode(plainHtml)
+      );
+
+      return {
+        salt: bytesToB64(salt),
+        iv: bytesToB64(iv),
+        ct: bytesToB64(new Uint8Array(cipherBuffer))
+      };
+    }
+
+    function buildProtectedPage(clientLabel, payloadObj) {
+      const titleText = (clientLabel ? clientLabel : "專屬") + "專屬車險報價";
+      const descText = "汽車保險・報價與方案說明（請輸入民國出生年月日 7 碼解鎖）";
+      const safeTitleAttr = escapeAttr(titleText);
+      const safeDescAttr = escapeAttr(descText);
+      const safeCoverAttr = escapeAttr(COVER_URL);
+      const safeClientJs = JSON.stringify(clientLabel).replace(/<\//g, "<\/");
+      const payloadJson = JSON.stringify(payloadObj).replace(/<\//g, "<\/");
+
+      let html = decodeTemplate();
+      html = html.split("__OG_TITLE__").join(safeTitleAttr);
+      html = html.split("__OG_DESC__").join(safeDescAttr);
+      html = html.split("__OG_IMAGE__").join(safeCoverAttr);
+      html = html.split('"__CLIENT_LABEL__"').join(safeClientJs);
+      html = html.split("__ENC_JSON__").join(payloadJson);
+      return html;
+    }
+
+    document.getElementById("encryptBtn").addEventListener("click", async function () {
+      const clientRaw = document.getElementById("clientName").value.trim();
+      const pwd = document.getElementById("rocBirthday").value.trim();
+      const fileInput = document.getElementById("htmlFile");
+      const outRaw = document.getElementById("outName").value.trim();
+
+      if (!/^\d{7}$/.test(pwd)) {
+        showStatus("解鎖密碼請輸入 7 碼數字（例如 0750815）。", true);
+        return;
+      }
+      if (!fileInput.files || !fileInput.files[0]) {
+        showStatus("請先選擇未加密的車險報價 HTML 檔案。", true);
+        return;
+      }
+
+      const clientLabel = clientRaw ? clientRaw.replace(/專屬車險報價$/, "") : "專屬";
+      let fileName = outRaw || "car-quote101-v4.html";
+      if (!fileName.toLowerCase().endsWith(".html")) {
+        fileName += ".html";
+      }
+      fileName = fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
+
+      try {
+        const plainText = await fileInput.files[0].text();
+        const encryptedObj = await encryptHtmlPayload(plainText, pwd);
+        const finalHtml = buildProtectedPage(clientLabel, encryptedObj);
+        const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+        showStatus(
+          "已完成加密並下載：" + fileName +
+          "\n下一步：將 " + fileName + " 上傳至 car 儲存庫，待部署完成後貼上網址測試 LINE 預覽：\n" +
+          "https://sasha1005-glitch.github.io/car/" + fileName,
+          false
+        );
+      } catch (err) {
+        showStatus("加密過程發生錯誤，請確認選擇的是有效的 HTML 檔案。", true);
+      }
+    });
+  </script>
+</body>
+</html>
